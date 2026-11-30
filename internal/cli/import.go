@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/chrisns/kubectl-passman/internal/registry"
 	"github.com/chrisns/kubectl-passman/pkg/passman"
@@ -400,18 +399,27 @@ const KubeConfigFileMode os.FileMode = 0o600 // Default file mode for kubeconfig
 
 // backupKubeconfig creates a backup of the original kubeconfig file.
 func backupKubeconfig(originalPath string) (string, error) {
-	timestamp := time.Now().Format("20060102-150405")
-
-	backupPath := fmt.Sprintf("%s/kubeconfig-backup-%s", os.TempDir(), timestamp)
-
 	data, err := os.ReadFile(filepath.Clean(originalPath))
 	if err != nil {
 		return "", fmt.Errorf("failed to read original kubeconfig: %w", err)
 	}
 
-	err = os.WriteFile(backupPath, data, KubeConfigFileMode)
+	backup, err := os.CreateTemp("", "kubeconfig-backup-*")
 	if err != nil {
-		return "", fmt.Errorf("failed to write backup: %w", err)
+		return "", fmt.Errorf("failed to create backup: %w", err)
+	}
+
+	backupPath := backup.Name()
+	_, writeErr := backup.Write(data)
+	closeErr := backup.Close()
+
+	if backupErr := errors.Join(writeErr, closeErr); backupErr != nil {
+		cleanupErr := os.Remove(backupPath)
+
+		return "", fmt.Errorf(
+			"failed to write or close backup: %w",
+			errors.Join(backupErr, cleanupErr),
+		)
 	}
 
 	return backupPath, nil
