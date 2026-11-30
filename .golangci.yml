@@ -12,6 +12,7 @@ linters:
     - testpackage
     - wrapcheck
     - exhaustruct
+    - exhaustruct_v5 # Renamed successor; keep the existing struct-literal policy.
     - gochecknoinits
     - forbidigo # I don't get the point of this one
     - noinlineerr # I don't agree with this one.

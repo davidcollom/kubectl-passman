@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/chrisns/kubectl-passman/internal/registry"
 	"github.com/chrisns/kubectl-passman/pkg/passman"
@@ -46,7 +45,7 @@ func ImportCommand() cli.Command {
 4. Generate a new kubeconfig with exec plugin configurations
 5. Replace your kubeconfig with the new version
 
-The original kubeconfig will be backed up with a timestamp.`,
+The original kubeconfig will be backed up in a private, uniquely named temporary file.`,
 		Flags: []cli.Flag{
 			cli.StringFlag{
 				Name:  "kubeconfig, k",
@@ -59,7 +58,7 @@ The original kubeconfig will be backed up with a timestamp.`,
 			},
 			cli.StringFlag{
 				Name:  "prefix",
-				Value: "kubectl-passman",
+				Value: applicationName,
 				Usage: "Prefix for stored credential names",
 			},
 			cli.BoolFlag{
@@ -400,18 +399,27 @@ const KubeConfigFileMode os.FileMode = 0o600 // Default file mode for kubeconfig
 
 // backupKubeconfig creates a backup of the original kubeconfig file.
 func backupKubeconfig(originalPath string) (string, error) {
-	timestamp := time.Now().Format("20060102-150405")
-
-	backupPath := fmt.Sprintf("%s/kubeconfig-backup-%s", os.TempDir(), timestamp)
-
 	data, err := os.ReadFile(filepath.Clean(originalPath))
 	if err != nil {
 		return "", fmt.Errorf("failed to read original kubeconfig: %w", err)
 	}
 
-	err = os.WriteFile(backupPath, data, KubeConfigFileMode)
+	backup, err := os.CreateTemp("", "kubeconfig-backup-*")
 	if err != nil {
-		return "", fmt.Errorf("failed to write backup: %w", err)
+		return "", fmt.Errorf("failed to create backup: %w", err)
+	}
+
+	backupPath := backup.Name()
+	_, writeErr := backup.Write(data)
+	closeErr := backup.Close()
+
+	if backupErr := errors.Join(writeErr, closeErr); backupErr != nil {
+		cleanupErr := os.Remove(backupPath)
+
+		return "", fmt.Errorf(
+			"failed to write or close backup: %w",
+			errors.Join(backupErr, cleanupErr),
+		)
 	}
 
 	return backupPath, nil
@@ -487,7 +495,7 @@ func updateUserToExecPlugin(userInfo *UserInfo, credentialName, providerName str
 	// Set up exec plugin
 	userInfo.Exec = &api.ExecConfig{
 		APIVersion:         "client.authentication.k8s.io/v1beta1",
-		Command:            "kubectl-passman",
+		Command:            applicationName,
 		Args:               []string{providerName, credentialName},
 		ProvideClusterInfo: true,
 		InteractiveMode:    api.NeverExecInteractiveMode,

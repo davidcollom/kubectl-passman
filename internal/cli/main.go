@@ -27,6 +27,8 @@ import (
 	"github.com/urfave/cli"
 )
 
+const applicationName = "kubectl-passman"
+
 // App represents the CLI application.
 type App struct {
 	app *cli.App
@@ -49,7 +51,7 @@ func (a *App) Run(args []string) error {
 }
 
 func (a *App) setupCLI(version string) {
-	a.app.Name = "kubectl-passman"
+	a.app.Name = applicationName
 	a.app.Usage = "Store kubeconfig credentials in keychains or password managers"
 	a.app.Version = version
 	a.app.Authors = []cli.Author{
