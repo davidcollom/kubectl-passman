@@ -12,6 +12,9 @@ on:
       - 'docs/**'
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     strategy:

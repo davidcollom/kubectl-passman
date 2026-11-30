@@ -1,5 +1,7 @@
 # kubectl user password manager glue
 
+This is a demonstration fork. CI builds, tests and scans the code, but this fork does not publish releases, container images, Homebrew formulae or Krew updates. Historical release configuration is kept in [.github/legacy-workflows](.github/legacy-workflows) for reference.
+
 ![CI status badge](https://github.com/chrisns/kubectl-passman/workflows/CI%20Pipeline/badge.svg)
 ![LICENSE](https://img.shields.io/github/license/chrisns/kubectl-passman)
 ![GitHub watchers](https://img.shields.io/github/watchers/chrisns/kubectl-passman?style)

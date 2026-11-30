@@ -6,6 +6,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const testSecretPath = "secret/data/myapp"
+
 func TestProvider_Name(t *testing.T) {
 	t.Parallel()
 
@@ -66,20 +68,20 @@ func TestProvider_ParseSecretPath(t *testing.T) {
 	}{
 		{
 			name:     "path with key",
-			input:    "secret/data/myapp:password",
-			wantPath: "secret/data/myapp",
+			input:    testSecretPath + ":password",
+			wantPath: testSecretPath,
 			wantKey:  "password",
 		},
 		{
 			name:     "path without key (default)",
-			input:    "secret/data/myapp",
-			wantPath: "secret/data/myapp",
+			input:    testSecretPath,
+			wantPath: testSecretPath,
 			wantKey:  "password",
 		},
 		{
 			name:     "path with custom key",
-			input:    "secret/data/myapp:token",
-			wantPath: "secret/data/myapp",
+			input:    testSecretPath + ":token",
+			wantPath: testSecretPath,
 			wantKey:  "token",
 		},
 	}

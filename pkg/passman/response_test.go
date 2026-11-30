@@ -1,6 +1,7 @@
 package passman
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -88,4 +89,21 @@ func TestFormatResponse(t *testing.T) {
 		{"apiVersion":"client.authentication.k8s.io/v1beta1","kind":"ExecCredential","status":{"token":"test-token"}}
 	`)
 	require.Equal(t, expected, actual)
+}
+
+// ExecCredential output must retain the key and certificate for kubectl authentication.
+func TestFormatResponsePreservesClientCredentials(t *testing.T) {
+	t.Parallel()
+
+	validated, err := FormatValidator(jsonCertBase64)
+	require.NoError(t, err)
+
+	var status ResponseStatus
+	require.NoError(t, json.Unmarshal([]byte(validated), &status))
+
+	actual, err := FormatResponse(&Response{Status: status})
+	require.NoError(t, err)
+	require.JSONEq(t,
+		`{"apiVersion":"client.authentication.k8s.io/v1beta1","kind":"ExecCredential",`+
+			`"status":{"clientCertificateData":"00000","clientKeyData":"00000"}}`, actual)
 }

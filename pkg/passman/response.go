@@ -52,6 +52,7 @@ func FormatValidator(secret string) (string, error) {
 		return "", fmt.Errorf("failed to process secret: %w", err)
 	}
 
+	// #nosec G117 -- Kubernetes ExecCredential consumers require the actual credentials, not redacted fields.
 	secretByte, err := json.Marshal(respStatus)
 	if err != nil {
 		return "", fmt.Errorf("failed to marshal secret: %w", err)
