@@ -7,7 +7,7 @@ require github.com/stretchr/testify v1.12.1
 require (
 	github.com/1Password/connect-sdk-go v1.5.3
 	github.com/creasty/defaults v1.11.0
-	github.com/cyberark/conjur-api-go v0.20.0
+	github.com/cyberark/conjur-api-go v0.22.0
 	github.com/gopasspw/gopass v1.17.5
 	github.com/hashicorp/vault/api v1.23.0
 	github.com/urfave/cli v1.22.17
